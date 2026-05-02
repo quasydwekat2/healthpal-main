@@ -1,0 +1,820 @@
+{
+  "info": {
+    "name": "HealthPal API",
+    "_postman_id": "c4a9c7a1-12ab-4a93-9a7d-healthpal-merged",
+    "description": "Enriched Postman collection with field-by-field explanations, required body schemas for POST/PATCH, and sample response payloads.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "base_url", "value": "http://localhost:3000" },
+    { "key": "token", "value": "" },
+    { "key": "doctor_id", "value": "" },
+    { "key": "appointment_id", "value": "" },
+    { "key": "conversation_id", "value": "" },
+    { "key": "message_id", "value": "" },
+    { "key": "case_id", "value": "" },
+    { "key": "donation_id", "value": "" },
+    { "key": "item_id", "value": "" },
+    { "key": "guide_id", "value": "" },
+    { "key": "language", "value": "ar" }
+  ],
+  "auth": {
+    "type": "bearer",
+    "bearer": [{ "key": "token", "value": "{{token}}", "type": "string" }]
+  },
+  "item": [
+    {
+      "name": "Auth",
+      "item": [
+        {
+          "name": "Register",
+          "request": {
+            "description": "Create a new user. Fields: email, password, full_name, requested_role (patient|doctor|donor|ngo|admin). Returns {id}.",
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"user@example.com\",\n  \"password\": \"password123\",\n  \"full_name\": \"Jane Doe\",\n  \"requested_role\": \"patient\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/auth/register",
+              "host": ["{{base_url}}"],
+              "path": ["auth", "register"]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.response.to.have.status(201);",
+                  "pm.expect(pm.response.json().id).to.be.a('string');"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Login (store token)",
+          "request": {
+            "description": "Authenticate and receive token. Body: email, password. Returns {token, user}.",
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"user@example.com\",\n  \"password\": \"password123\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/auth/login",
+              "host": ["{{base_url}}"],
+              "path": ["auth", "login"]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.response.to.have.status(200);",
+                  "var j=pm.response.json();",
+                  "pm.expect(j.token).to.be.a('string');",
+                  "pm.collectionVariables.set('token', j.token);"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Users",
+      "item": [
+        {
+          "name": "Me",
+          "request": {
+            "description": "Current user.",
+            "method": "GET",
+            "url": {
+              "raw": "{{base_url}}/users/me",
+              "host": ["{{base_url}}"],
+              "path": ["users", "me"]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": { "exec": ["pm.response.to.have.status(200);"] }
+            }
+          ]
+        },
+        {
+          "name": "List Users",
+          "request": {
+            "description": "Minimal user list.",
+            "method": "GET",
+            "url": {
+              "raw": "{{base_url}}/users",
+              "host": ["{{base_url}}"],
+              "path": ["users"]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": { "exec": ["pm.response.to.have.status(200);"] }
+            }
+          ]
+        },
+        {
+          "name": "List Doctors",
+          "request": {
+            "description": "Doctors.",
+            "method": "GET",
+            "url": {
+              "raw": "{{base_url}}/users/doctors",
+              "host": ["{{base_url}}"],
+              "path": ["users", "doctors"]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.response.to.have.status(200);",
+                  "var arr=pm.response.json(); if(Array.isArray(arr)&&arr[0]) pm.collectionVariables.set('doctor_id',arr[0].id);"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Appointments",
+      "item": [
+        {
+          "name": "List",
+          "request": {
+            "description": "User-scoped list.",
+            "method": "GET",
+            "url": {
+              "raw": "{{base_url}}/appointments",
+              "host": ["{{base_url}}"],
+              "path": ["appointments"]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": { "exec": ["pm.response.to.have.status(200);"] }
+            }
+          ]
+        },
+        {
+          "name": "Create (patient)",
+          "request": {
+            "description": "Fields: doctor_id, scheduled_at(ISO), mode(text|audio|video), notes.",
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"doctor_id\": \"{{doctor_id}}\",\n  \"scheduled_at\": \"2025-12-12T18:00:00.000Z\",\n  \"mode\": \"text\",\n  \"notes\": \"First visit\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/appointments",
+              "host": ["{{base_url}}"],
+              "path": ["appointments"]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.response.to.have.status(201);",
+                  "var j=pm.response.json(); if(j.id) pm.collectionVariables.set('appointment_id',j.id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Update Status",
+          "request": {
+            "description": "Body: {status}. Doctor: confirmed|completed|postponed. Patient: cancelled (delete). Admin: any.",
+            "method": "PATCH",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"confirmed\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/appointments/{{appointment_id}}/status",
+              "host": ["{{base_url}}"],
+              "path": ["appointments", "{{appointment_id}}", "status"]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": { "exec": ["pm.response.to.have.status(200);"] }
+            }
+          ]
+        },
+        {
+          "name": "Update Notes",
+          "request": {
+            "description": "Body: {notes} string.",
+            "method": "PATCH",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"notes\": \"Follow-up\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/appointments/{{appointment_id}}/notes",
+              "host": ["{{base_url}}"],
+              "path": ["appointments", "{{appointment_id}}", "notes"]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": { "exec": ["pm.response.to.have.status(200);"] }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Messages",
+      "item": [
+        {
+          "name": "Conversations",
+          "request": {
+            "description": "Peer and last message.",
+            "method": "GET",
+            "url": {
+              "raw": "{{base_url}}/messages/conversations",
+              "host": ["{{base_url}}"],
+              "path": ["messages", "conversations"]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": { "exec": ["pm.response.to.have.status(200);"] }
+            }
+          ]
+        },
+        {
+          "name": "Get Messages",
+          "request": {
+            "description": "Conversation messages.",
+            "method": "GET",
+            "url": {
+              "raw": "{{base_url}}/messages/{{conversation_id}}",
+              "host": ["{{base_url}}"],
+              "path": ["messages", "{{conversation_id}}"]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": { "exec": ["pm.response.to.have.status(200);"] }
+            }
+          ]
+        },
+        {
+          "name": "Send",
+          "request": {
+            "description": "Body: receiver_id, body, (optional) conversation_id.",
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"receiver_id\": \"{{doctor_id}}\",\n  \"body\": \"Hello!\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/messages/send",
+              "host": ["{{base_url}}"],
+              "path": ["messages", "send"]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.response.to.have.status(201);",
+                  "var j=pm.response.json(); if(j.conversation_id) pm.collectionVariables.set('conversation_id',j.conversation_id); if(j.id) pm.collectionVariables.set('message_id', j.id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Delete (sender/admin)",
+          "request": {
+            "description": "Delete message.",
+            "method": "DELETE",
+            "url": {
+              "raw": "{{base_url}}/messages/{{message_id}}",
+              "host": ["{{base_url}}"],
+              "path": ["messages", "{{message_id}}"]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": { "exec": ["pm.response.to.have.status(200);"] }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Inventory & Medication",
+      "item": [
+        {
+          "name": "List Items",
+          "request": {
+            "description": "All items.",
+            "method": "GET",
+            "url": {
+              "raw": "{{base_url}}/inventory/items",
+              "host": ["{{base_url}}"],
+              "path": ["inventory", "items"]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": { "exec": ["pm.response.to.have.status(200);"] }
+            }
+          ]
+        },
+        {
+          "name": "Create Item",
+          "request": {
+            "description": "Body: kind(medicine|equipment), name, details(optional).",
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"kind\": \"medicine\",\n  \"name\": \"Amoxicillin\",\n  \"details\": \"500mg capsules\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/inventory/items",
+              "host": ["{{base_url}}"],
+              "path": ["inventory", "items"]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.response.to.have.status(201);",
+                  "var j=pm.response.json(); if(j.id) pm.collectionVariables.set('item_id',j.id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Delete Item",
+          "request": {
+            "description": "Delete item (owner/admin).",
+            "method": "DELETE",
+            "url": {
+              "raw": "{{base_url}}/inventory/items/{{item_id}}",
+              "host": ["{{base_url}}"],
+              "path": ["inventory", "items", "{{item_id}}"]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": { "exec": ["pm.response.to.have.status(200);"] }
+            }
+          ]
+        },
+        {
+          "name": "List Med Requests",
+          "request": {
+            "description": "All med requests.",
+            "method": "GET",
+            "url": {
+              "raw": "{{base_url}}/inventory/med/requests",
+              "host": ["{{base_url}}"],
+              "path": ["inventory", "med", "requests"]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": { "exec": ["pm.response.to.have.status(200);"] }
+            }
+          ]
+        },
+        {
+          "name": "Create Med Request",
+          "request": {
+            "description": "Body: item_name, quantity>0, urgency(low|medium|high).",
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"item_name\": \"Amoxicillin\",\n  \"quantity\": 2,\n  \"urgency\": \"medium\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/inventory/med/requests",
+              "host": ["{{base_url}}"],
+              "path": ["inventory", "med", "requests"]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": { "exec": ["pm.response.to.have.status(201);"] }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Education",
+      "item": [
+        {
+          "name": "List Guides",
+          "request": {
+            "description": "Query: language(optional).",
+            "method": "GET",
+            "url": {
+              "raw": "{{base_url}}/education/guides",
+              "host": ["{{base_url}}"],
+              "path": ["education", "guides"]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": { "exec": ["pm.response.to.have.status(200);"] }
+            }
+          ]
+        },
+        {
+          "name": "Create Guide",
+          "request": {
+            "description": "Body: title(non-empty), content(non-empty), language(optional).",
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Healthy Habits\",\n  \"content\": \"Short content is allowed\",\n  \"language\": \"en\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/education/guides",
+              "host": ["{{base_url}}"],
+              "path": ["education", "guides"]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.response.to.have.status(201);",
+                  "var j=pm.response.json(); if(j.id) pm.collectionVariables.set('guide_id',j.id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Delete Guide",
+          "request": {
+            "description": "Delete guide (creator/admin).",
+            "method": "DELETE",
+            "url": {
+              "raw": "{{base_url}}/education/guides/{{guide_id}}",
+              "host": ["{{base_url}}"],
+              "path": ["education", "guides", "{{guide_id}}"]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": { "exec": ["pm.response.to.have.status(200);"] }
+            }
+          ]
+        },
+        {
+          "name": "List Alerts",
+          "request": {
+            "description": "All alerts.",
+            "method": "GET",
+            "url": {
+              "raw": "{{base_url}}/education/alerts",
+              "host": ["{{base_url}}"],
+              "path": ["education", "alerts"]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": { "exec": ["pm.response.to.have.status(200);"] }
+            }
+          ]
+        },
+        {
+          "name": "Create Alert",
+          "request": {
+            "description": "Body: title, body, severity(info|warning|critical).",
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Vaccination Drive\",\n  \"body\": \"Free vaccines this Saturday\",\n  \"severity\": \"info\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/education/alerts",
+              "host": ["{{base_url}}"],
+              "path": ["education", "alerts"]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": { "exec": ["pm.response.to.have.status(201);"] }
+            }
+          ]
+        },
+        {
+          "name": "Delete Alert",
+          "request": {
+            "description": "Admin only.",
+            "method": "DELETE",
+            "url": {
+              "raw": "{{base_url}}/education/alerts/:id",
+              "host": ["{{base_url}}"],
+              "path": ["education", "alerts", ":id"]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": { "exec": ["pm.response.to.have.status(200);"] }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Mental Health",
+      "item": [
+        {
+          "name": "List Groups",
+          "request": {
+            "description": "All groups.",
+            "method": "GET",
+            "url": {
+              "raw": "{{base_url}}/mental/groups",
+              "host": ["{{base_url}}"],
+              "path": ["mental", "groups"]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": { "exec": ["pm.response.to.have.status(200);"] }
+            }
+          ]
+        },
+        {
+          "name": "Create Group",
+          "request": {
+            "description": "Body: topic, description(optional), is_moderated(optional).",
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"topic\": \"PTSD Support\",\n  \"description\": \"Peer group\",\n  \"is_moderated\": true\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/mental/groups",
+              "host": ["{{base_url}}"],
+              "path": ["mental", "groups"]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": { "exec": ["pm.response.to.have.status(201);"] }
+            }
+          ]
+        },
+        {
+          "name": "Memberships",
+          "request": {
+            "description": "Membership group ids.",
+            "method": "GET",
+            "url": {
+              "raw": "{{base_url}}/mental/groups/memberships",
+              "host": ["{{base_url}}"],
+              "path": ["mental", "groups", "memberships"]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": { "exec": ["pm.response.to.have.status(200);"] }
+            }
+          ]
+        },
+        {
+          "name": "Join Group",
+          "request": {
+            "description": "Join.",
+            "method": "POST",
+            "url": {
+              "raw": "{{base_url}}/mental/groups/:id/join",
+              "host": ["{{base_url}}"],
+              "path": ["mental", "groups", ":id", "join"]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": { "exec": ["pm.response.to.have.status(200);"] }
+            }
+          ]
+        },
+        {
+          "name": "List Group Messages",
+          "request": {
+            "description": "Must be member/admin.",
+            "method": "GET",
+            "url": {
+              "raw": "{{base_url}}/mental/groups/:id/messages",
+              "host": ["{{base_url}}"],
+              "path": ["mental", "groups", ":id", "messages"]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": { "exec": ["pm.response.to.have.status(200);"] }
+            }
+          ]
+        },
+        {
+          "name": "Send Group Message",
+          "request": {
+            "description": "Body: {body}.",
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"body\": \"We are here for you\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/mental/groups/:id/messages",
+              "host": ["{{base_url}}"],
+              "path": ["mental", "groups", ":id", "messages"]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": { "exec": ["pm.response.to.have.status(201);"] }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Sponsorships",
+      "item": [
+        {
+          "name": "List Cases",
+          "request": {
+            "description": "All cases.",
+            "method": "GET",
+            "url": {
+              "raw": "{{base_url}}/sponsorships/cases",
+              "host": ["{{base_url}}"],
+              "path": ["sponsorships", "cases"]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": { "exec": ["pm.response.to.have.status(200);"] }
+            }
+          ]
+        },
+        {
+          "name": "Create Case",
+          "request": {
+            "description": "Body: title, description, goal_amount (USD).",
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Surgery Assistance\",\n  \"description\": \"urgent help\",\n  \"goal_amount\": 5000\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/sponsorships/cases",
+              "host": ["{{base_url}}"],
+              "path": ["sponsorships", "cases"]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.response.to.have.status(201);",
+                  "var j=pm.response.json(); if(j.id) pm.collectionVariables.set('case_id',j.id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Delete Case",
+          "request": {
+            "description": "Creator/admin.",
+            "method": "DELETE",
+            "url": {
+              "raw": "{{base_url}}/sponsorships/cases/{{case_id}}",
+              "host": ["{{base_url}}"],
+              "path": ["sponsorships", "cases", "{{case_id}}"]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": { "exec": ["pm.response.to.have.status(200);"] }
+            }
+          ]
+        },
+        {
+          "name": "Create Donation",
+          "request": {
+            "description": "Body: amount>0, note(optional). Any authenticated user.",
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"amount\": 25,\n  \"note\": \"\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/sponsorships/cases/{{case_id}}/donations",
+              "host": ["{{base_url}}"],
+              "path": ["sponsorships", "cases", "{{case_id}}", "donations"]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.response.to.have.status(201);",
+                  "var j=pm.response.json(); if(j.id) pm.collectionVariables.set('donation_id',j.id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Delete Donation",
+          "request": {
+            "description": "Donor/admin.",
+            "method": "DELETE",
+            "url": {
+              "raw": "{{base_url}}/sponsorships/cases/{{case_id}}/donations/{{donation_id}}",
+              "host": ["{{base_url}}"],
+              "path": [
+                "sponsorships",
+                "cases",
+                "{{case_id}}",
+                "donations",
+                "{{donation_id}}"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": { "exec": ["pm.response.to.have.status(200);"] }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
